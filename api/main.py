@@ -61,3 +61,30 @@ def spa(path: str):
     if path in ('styles.css','app.js','api-client.js','ui.js','admin.js','favicon.svg'):
         return FileResponse(web/path)
     return FileResponse(web/'index.html')
+
+# Bloqueio temporário do portal durante os testes. Não há exceção para admins.
+from fastapi.responses import HTMLResponse
+
+def closed_portal():
+    closed = FastAPI(openapi_url=None, docs_url=None, redoc_url=None)
+    headers = {'Cache-Control':'no-store', 'X-Robots-Tag':'noindex, nofollow, noarchive',
+               'X-Frame-Options':'DENY', 'X-Content-Type-Options':'nosniff',
+               'Content-Security-Policy':"default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"}
+
+    @closed.middleware('http')
+    async def lock(request: Request, call_next):
+        path = request.url.path
+        if request.method in ('GET','HEAD'):
+            if path == '/api/v1/health':
+                return JSONResponse({'status':'ok'},headers=headers)
+            if path in ('/assets/reviver-v3.svg','/favicon.ico'):
+                return FileResponse(web/'assets'/'reviver-v3.svg',media_type='image/svg+xml',headers=headers)
+            if not path.startswith(('/api','/assets/')) and '.' not in path.rsplit('/',1)[-1]:
+                page = web/'testes.html'
+                if page.is_file():
+                    return FileResponse(page,media_type='text/html',headers=headers)
+                return HTMLResponse('<html lang="pt-BR"><meta charset="utf-8"><body style="background:#09080a;color:white;text-align:center;padding:10vh 0;font-family:sans-serif"><img src="/assets/reviver-v3.svg" width="190" alt="Batalha do Reviver"><h1>Sistema em fase de testes</h1></body></html>',headers=headers)
+        return JSONResponse({'detail':'Sistema em fase de testes'},status_code=503,headers=headers)
+    return closed
+
+app = closed_portal()
