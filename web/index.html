@@ -7,13 +7,29 @@
 <title>Batalha do Reviver — São Luís</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css">
 <script type="module" src="/app.js"></script>
-</head><body>
+<style>
+.rv-board{border:1px solid var(--line);background:var(--panel);border-radius:14px;overflow:hidden;margin:18px 0}
+.rv-board table{width:100%;border-collapse:collapse;text-align:center;font-variant-numeric:tabular-nums}
+.rv-board th,.rv-board td{padding:14px 8px;border-bottom:1px solid var(--line)}
+.rv-board thead{font-size:12px;color:#ccc;background:#101014}
+.rv-board th:first-child{text-align:left;padding-left:5%}
+.rv-board tbody th{font:800 25px 'Barlow Condensed',sans-serif;text-transform:uppercase}
+.rv-board b{color:var(--accent);margin-right:14px}
+.rv-board p{padding:12px 5%;font-size:13px;color:#ccc;margin:0}
+.rv-photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:22px;margin:20px 0}
+.rv-photos figure{margin:0;min-width:0}
+.rv-photos iframe{display:block;width:100%;height:clamp(520px,65vw,690px);border:0;border-radius:12px;background:#17171b}
+.rv-photos figcaption{padding:10px 0;font-weight:700}
+.rv-photos a,.rv-credit a{color:#ff788b}
+.rv-credit{color:#ccc;font-size:14px}
+@media(max-width:500px){.rv-photos iframe{height:550px}.rv-board tbody th{font-size:21px}}
+</style></head><body>
 <a class="skip-link" href="#main">Ir ao conteúdo</a>
 <header class="site-header"><div class="container header-content">
-<a href="/" data-link class="brand" aria-label="Batalha do Reviver — Início"><img src="/assets/logo.webp" alt="Batalha do Reviver" /></a>
+<a href="/" data-link class="brand" aria-label="Batalha do Reviver — Início"><img src="/assets/reviver-v3.svg" alt="Batalha do Reviver" /></a>
 <nav aria-label="Navegação principal" class="desktop-nav"><a data-link href="/">Início</a><a data-link href="/agenda">Agenda</a><a data-link href="/batalhas">Batalhas</a><a data-link href="/mcs">MCs</a><a data-link href="/sobre">Sobre</a></nav>
 <div class="header-actions"><a class="header-cta" data-link href="/agenda?batalha=batalha-do-reviver">Próxima edição <span>↗</span></a><button type="button" id="menu-toggle" class="menu-toggle" aria-label="Abrir menu" aria-expanded="false">☰</button></div>
 </div><nav class="mobile-nav" id="mobile-nav" aria-label="Menu móvel" hidden><a data-link href="/">Início</a><a data-link href="/agenda">Agenda</a><a data-link href="/batalhas">Batalhas</a><a data-link href="/mcs">MCs</a><a data-link href="/sobre">Sobre</a></nav></header>
 <main id="main" tabindex="-1"><div class="loading-screen">Carregando a cena...</div></main>
-<footer class="footer"><div class="container footer-content"><div><img class="footer-logo" src="/assets/fenix.svg" alt="Batalha do Reviver"><p>Rima, cultura e encontros no coração de São Luís.</p></div><div><strong>Explore</strong><a data-link href="/agenda">Agenda da Ilha</a><a data-link href="/mcs">MCs</a><a data-link href="/sobre">O movimento</a></div><div><strong>Informações</strong><p>São Luís, Maranhão</p><p></p><a data-link href="/admin">Área administrativa</a></div></div><div class="container copyright">© 2026 Batalha do Reviver · Feito para fortalecer a cena. · <a href="https://commons.wikimedia.org/wiki/File:Centro_Histórico,_São_Luís.jpg" style="display:inline">Foto: Artur Oliveira Silva</a> (<a style="display:inline" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>)</div></footer>
+<footer class="footer"><div class="container footer-content"><div><img class="footer-logo" src="/assets/reviver-v3.svg" alt="Batalha do Reviver"><p>Rima, cultura e encontros no coração de São Luís.</p></div><div><strong>Explore</strong><a data-link href="/agenda">Agenda da Ilha</a><a data-link href="/mcs">MCs</a><a data-link href="/sobre">O movimento</a></div><div><strong>Informações</strong><p>São Luís, Maranhão</p><a href="https://www.instagram.com/batalhadoreviver.ma/">@batalhadoreviver.ma ↗</a><a data-link href="/admin">Área administrativa</a></div></div><div class="container copyright">© 2026 Batalha do Reviver · Feito para fortalecer a cena. · <a href="https://commons.wikimedia.org/wiki/File:Centro_Histórico,_São_Luís.jpg" style="display:inline">Foto: Artur Oliveira Silva</a> (<a style="display:inline" href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>)</div></footer>
 </body></html>
