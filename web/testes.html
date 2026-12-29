@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080507">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Batalha do Reviver · Sistema em fase de testes</title>
+<link rel="icon" href="/assets/reviver-v3.svg">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#070508;color:#fff;font-family:Arial,Helvetica,sans-serif}
+.scene{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 38%,#530b1299,transparent 45%),radial-gradient(ellipse at 50% 115%,#8f100c 0,transparent 44%),linear-gradient(#050407,#10070a 75%,#290607)}
+canvas{position:absolute;bottom:0;left:0;width:100%;height:100%}
+#flame{height:28%;mix-blend-mode:screen}
+main{overflow:hidden;position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:5vh 14px 13vh}
+.seal{position:relative;display:grid;place-items:center;width:min(72vw,43vh,410px);aspect-ratio:1;margin-bottom:clamp(25px,4vh,50px)}
+.seal:before,.seal:after{content:"";position:absolute;inset:0;border:1px solid #ff715327;border-radius:50%;mask-image:linear-gradient(110deg,#000,transparent 38%,transparent 60%,#000)}
+.seal:after{inset:-3%;border:1px dashed #f64b394a;animation:spin 110s linear infinite}
+img{position:relative;width:80%;filter:drop-shadow(0 0 24px #fb130f35);animation:breathe 5s ease-in-out infinite}
+@keyframes breathe{50%{filter:drop-shadow(0 0 34px #ff250e66);transform:translateY(-4px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.status{font-size:clamp(10px,1.3vh,13px);font-weight:700;letter-spacing:.29em;text-transform:uppercase;display:flex;align-items:center;gap:15px;color:#ffb196}
+.status:before,.status:after{content:"";width:clamp(26px,5vw,72px);height:1px;background:linear-gradient(90deg,transparent,#ff4829)}
+.status:after{transform:rotate(180deg)}
+h1{font-size:min(6.25vw,7.3vh,82px);letter-spacing:-.052em;line-height:1.06;margin:18px 0 12px;font-weight:1000;text-transform:uppercase;transform:scaleX(.86) skew(-6deg);white-space:nowrap}
+h1 span{color:#ff4939;background:linear-gradient(170deg,#ff8252,#fa1922 76%);background-clip:text;-webkit-text-fill-color:transparent}
+p{margin:0;color:#d0c2bf;font-size:clamp(14px,1.85vh,18px);line-height:1.5}
+@media(max-width:650px){h1{font-size:min(10.5vw,7vh);line-height:1;margin:18px 0 16px}h1 span{display:block}.seal{width:min(72vw,38vh)}#flame{height:22%}}
+@media(prefers-reduced-motion:reduce){*,:after{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="scene" aria-hidden="true"><canvas id="flame"></canvas><canvas id="sparks"></canvas></div>
+<main>
+<div class="seal"><img src="/assets/reviver-v3.svg" alt="Batalha do Reviver"></div>
+<div class="status">Acesso fechado</div>
+<h1>Sistema em <span>fase de testes</span></h1>
+<p>O portal ainda não está aberto ao público.</p>
+</main>
+<script>
+const fire=document.querySelector('#flame'), sky=document.querySelector('#sparks');
+const ctx=fire.getContext('2d'), pen=sky.getContext('2d');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+let w,h,pixels,embers,ratio;
+const grid=Float32Array.from({length:65536},()=>Math.random());
+function noise(x,y){
+ const i=Math.floor(x),j=Math.floor(y),k=(j<<8)+i;
+ let a=x-i,b=y-j;a*=a*(3-2*a);b*=b*(3-2*b);
+ return (grid[k&65535]*(1-a)+grid[k+1&65535]*a)*(1-b)+(grid[k+256&65535]*(1-a)+grid[k+257&65535]*a)*b;
+}
+function resize(){
+ ratio=Math.min(2,devicePixelRatio);
+ sky.width=innerWidth*ratio;sky.height=innerHeight*ratio;pen.scale(ratio,ratio);
+ w=fire.width=Math.min(760,Math.ceil(innerWidth*.64));h=fire.height=Math.min(155,Math.ceil(fire.clientHeight*.7));
+ pixels=ctx.createImageData(w,h);
+ embers=Array.from({length:Math.min(380,innerWidth*.22+60)},()=>({x:Math.random(),seed:Math.random(),size:.45+Math.random()**3*2,speed:.045+Math.random()*.10}));
+}
+function draw(t){
+ const data=pixels.data;
+ for(let y=0;y<h;y++){
+  const z=1-y/h, v=z*3.6-t*1.7;
+  for(let x=0;x<w;x++){
+   const u=x/h*2.7, edge=Math.abs(x/w-.5)*2;
+   const a=u+.8*noise(u*.86,v*.65)+.23*noise(u*3,v*1.3);
+   const f=.52*noise(a*1.8,v)+.28*noise(a*4,v*1.9)+.14*noise(a*9,v*3)+.06*noise(a*19,v*5);
+   const q=Math.max(0,(f-.19-z*(1.75-edge*.85))*1.9)*(1-z);
+   const k=(y*w+x)*4;
+   data[k]=255*Math.min(1,q*1.55);data[k+1]=125*q*q;data[k+2]=38*q*q*q;data[k+3]=255;
+  }
+ }
+ ctx.putImageData(pixels,0,0);
+ pen.clearRect(0,0,innerWidth,innerHeight);pen.globalCompositeOperation='lighter';
+ for(const e of embers){
+  const age=(e.seed+t*e.speed)%1, phase=e.x*160+t*1.6;
+  const x=e.x*innerWidth+22*Math.sin(phase)+12*Math.cos(phase*.63),y=innerHeight*(1-age);
+  const alpha=(1-age)**1.7*(.67+.33*Math.sin(phase*2.3));
+  pen.fillStyle='rgba(255,57,13,'+alpha*.15+')';pen.beginPath();pen.arc(x,y,e.size*3.3,0,Math.PI*2);pen.fill();
+  pen.fillStyle='rgba(255,138,52,'+alpha+')';pen.beginPath();pen.ellipse(x,y,e.size*.62,e.size*1.65,.58*Math.cos(phase),0,Math.PI*2);pen.fill();
+ }
+}
+let last=0,frame;
+function animate(ms){if(ms-last>33){draw(ms*.001);last=ms}frame=requestAnimationFrame(animate)}
+function start(){cancelAnimationFrame(frame);resize();draw(0);if(!reduce.matches&&!document.hidden)frame=requestAnimationFrame(animate)}
+addEventListener('resize',start);reduce.addEventListener('change',start);document.addEventListener('visibilitychange',start);start();
+</script>
+</body></html>
